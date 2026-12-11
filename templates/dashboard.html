@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Admin Dashboard</h1>
-<p>Welcome, {{ current_user.username }}.</p>
+<p>Welcome, <ul><li><a href="{{ url_for('lessons') }}">Manage lessons</a></li></ul>
+    {{ current_user.username }}.</p>
 {% endblock %}
