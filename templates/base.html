@@ -5,6 +5,7 @@
 <nav>
   {% if current_user.is_authenticated %}
     <a href="{{ url_for('dashboard') }}">Dashboard</a> |
+    <a href="{{ url_for('lessons') }}">Lessons</a> |
     <a href="{{ url_for('admin_logout') }}">Logout</a>
   {% endif %}
 </nav>
