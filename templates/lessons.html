@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Lessons</h1>
+<form method="get">
+  <select name="topic_id" onchange="this.form.submit()">
+    <option value="">All topics</option>
+    {% for t in topics %}
+      <option value="{{ t.id }}" {% if t.id == selected %}selected{% endif %}>{{ t.name }}</option>
+    {% endfor %}
+  </select>
+</form>
+<p><a href="{{ url_for('add_lesson') }}">Add lesson</a></p>
+<table border="1" cellpadding="6">
+  <tr><th>Topic</th><th>Title</th><th>Actions</th></tr>
+  {% for l in lessons %}
+  <tr>
+    <td>{{ l.topic.name }}</td>
+    <td>{{ l.title }}</td>
+    <td>
+      <a href="{{ url_for('edit_lesson', lesson_id=l.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('delete_lesson', lesson_id=l.id) }}"
+            style="display:inline" onsubmit="return confirm('Delete this lesson?')">
+        <button type="submit">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="3">No lessons yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

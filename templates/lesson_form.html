@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ "Edit" if lesson else "Add" }} Lesson</h1>
+<form method="post">
+  <select name="topic_id">
+    <option value="">Choose topic</option>
+    {% for t in topics %}
+      <option value="{{ t.id }}" {% if lesson and lesson.topic_id == t.id %}selected{% endif %}>{{ t.name }}</option>
+    {% endfor %}
+  </select><br>
+  <input name="title" placeholder="Title" value="{{ lesson.title if lesson else '' }}"><br>
+  <textarea name="content" rows="8" cols="60" placeholder="Lesson content">{{ lesson.content if lesson else '' }}</textarea><br>
+  <input name="video_url" placeholder="Video URL (optional)" value="{{ lesson.video_url if lesson and lesson.video_url else '' }}"><br>
+  <button type="submit">Save</button>
+</form>
+{% endblock %}
