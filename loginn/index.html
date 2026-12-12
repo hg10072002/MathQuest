@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MathQuest</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <nav>
+    <a data-go="dashboard">Dashboard</a>
+    <a data-go="profile">My profile</a>
+    <button class="btn btn-small" id="logoutBtn" type="button">Log out</button>
+  </nav>
+</header>
+
+    <h1>Join MathQuest</h1>
+    <p class="sub">Make an account to start learning, earn points and collect badges.</p>
+    <div id="register-msg"></div>
+    <form id="registerForm" novalidate>
+      <label for="r-username">Username</label>
+      <input id="r-username" type="text" autocomplete="username" required>
+      <label for="r-email">Email</label>
+      <input id="r-email" type="email" autocomplete="email" required>
+      <label for="r-password">Password</label>
+      <input id="r-password" type="password" autocomplete="new-password" required>
+      <label for="r-confirm">Confirm password</label>
+      <input id="r-confirm" type="password" autocomplete="new-password" required>
+      <button class="btn" type="submit">Create account</button>
+    </form>
+    <p class="switch">Already have an account? <a data-go="login">Log in</a></p>
+  </section>
+</main>
+
+    <h1>Welcome back</h1>
+    <p class="sub">Log in to carry on with your maths quest.</p>
+    <div id="login-msg"></div>
+    <form id="loginForm" novalidate>
+      <label for="l-identity">Username or email</label>
+      <input id="l-identity" type="text" autocomplete="username" required>
+      <label for="l-password">Password</label>
+      <input id="l-password" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Log in</button>
+    </form>
+    <p class="switch">New here? <a data-go="register">Create an account</a></p>
+  </section>
+</main>
+
+  <h1 id="hello">Hi!</h1>
+  <p class="sub">Pick a topic and keep going.</p>
+  <section class="stats">
+    <div class="stat"><strong id="st-points">0</strong><span>Total points</span></div>
+    <div class="stat"><strong id="st-badges">0</strong><span>Badges earned</span></div>
+    <div class="stat"><strong id="st-done">0/8</strong><span>Topics completed</span></div>
+  </section>
+  <h2>Your topics</h2>
+  <section class="topic-grid" id="topicGrid"></section>
+</main>
+
+  <h1>My profile</h1>
+  <div id="profile-msg"></div>
+
+    <h2>Details</h2>
+    <form id="detailsForm" novalidate>
+      <label for="p-username">Username</label>
+      <input id="p-username" required>
+      <label for="p-email">Email</label>
+      <input id="p-email" type="email" required>
+      <button class="btn" type="submit">Save changes</button>
+    </form>
+  </section>
+
+    <h2>Change password</h2>
+    <form id="passwordForm" novalidate>
+      <label for="p-current">Current password</label>
+      <input id="p-current" type="password" autocomplete="current-password" required>
+      <label for="p-new">New password</label>
+      <input id="p-new" type="password" autocomplete="new-password" required>
+      <label for="p-confirm">Confirm new password</label>
+      <input id="p-confirm" type="password" autocomplete="new-password" required>
+      <button class="btn" type="submit">Change password</button>
+    </form>
+  </section>
+
+    <h2>Delete account</h2>
+    <p>This removes your account, scores and badges for good.</p>
+    <button class="btn btn-danger" id="deleteBtn" type="button">Delete my account</button>
+  </section>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
