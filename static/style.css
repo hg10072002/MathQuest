@@ -1,0 +1,22 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f5f6fa; color: #222; }
+.container { max-width: 900px; margin: 0 auto; padding: 16px; }
+
+nav.tabs { display: flex; gap: 8px; flex-wrap: wrap; background: #2d3a8c; padding: 10px 16px; }
+nav.tabs a { color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 6px; }
+nav.tabs a:hover, nav.tabs a.active { background: #4a5bd1; }
+
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+
+input, select, textarea { max-width: 100%; box-sizing: border-box; margin-bottom: 8px; padding: 6px; }
+textarea { width: 100%; }
+
+.popup-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4);
+                 display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.popup { background: #fff; padding: 20px 24px; border-radius: 8px; max-width: 360px;
+         text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3); }
+.popup p { font-weight: bold; margin: 6px 0; }
+.popup p.error { color: #c00; }
+.popup p.message { color: #166534; }
+.popup button { margin-top: 10px; padding: 6px 18px; }

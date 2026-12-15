@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>{{ "Edit" if lesson else "Add" }} Lesson</h1>
-<form method="post">
+<form method="post" enctype="multipart/form-data">
   <select name="topic_id">
     <option value="">Choose topic</option>
     {% for t in topics %}
@@ -9,8 +9,15 @@
     {% endfor %}
   </select><br>
   <input name="title" placeholder="Title" value="{{ lesson.title if lesson else '' }}"><br>
-  <textarea name="content" rows="8" cols="60" placeholder="Lesson content">{{ lesson.content if lesson else '' }}</textarea><br>
+  <textarea name="content" rows="8" placeholder="Lesson content">{{ lesson.content if lesson else '' }}</textarea><br>
   <input name="video_url" placeholder="Video URL (optional)" value="{{ lesson.video_url if lesson and lesson.video_url else '' }}"><br>
+
+  <label>Upload document (optional: PDF, Word, PowerPoint or text, max 5 MB)</label><br>
+  <input type="file" name="document" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"><br>
+  {% if lesson and lesson.document_filename %}
+    <p>Current file: {{ lesson.document_original }}. Uploading a new file replaces it.</p>
+  {% endif %}
+
   <button type="submit">Save</button>
 </form>
 {% endblock %}

@@ -10,12 +10,18 @@
   </select>
 </form>
 <p><a href="{{ url_for('add_lesson') }}">Add lesson</a></p>
-<table border="1" cellpadding="6">
-  <tr><th>Topic</th><th>Title</th><th>Actions</th></tr>
+<div class="table-wrap">
+<table>
+  <tr><th>Topic</th><th>Title</th><th>Document</th><th>Actions</th></tr>
   {% for l in lessons %}
   <tr>
     <td>{{ l.topic.name }}</td>
     <td>{{ l.title }}</td>
+    <td>
+      {% if l.document_filename %}
+        <a href="{{ url_for('lesson_document', lesson_id=l.id) }}">{{ l.document_original }}</a>
+      {% else %}-{% endif %}
+    </td>
     <td>
       <a href="{{ url_for('edit_lesson', lesson_id=l.id) }}">Edit</a>
       <form method="post" action="{{ url_for('delete_lesson', lesson_id=l.id) }}"
@@ -25,7 +31,8 @@
     </td>
   </tr>
   {% else %}
-  <tr><td colspan="3">No lessons yet.</td></tr>
+  <tr><td colspan="4">No lessons yet.</td></tr>
   {% endfor %}
 </table>
+</div>
 {% endblock %}
