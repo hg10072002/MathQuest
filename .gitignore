@@ -4,3 +4,4 @@ __pycache__/
 instance/
 *.db
 .DS_Store
+uploads/n
