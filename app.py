@@ -11,7 +11,7 @@ from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "change-this-later"
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///mathquest.db"
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///mathquest.db")
 app.config["UPLOAD_FOLDER"] = os.path.join(app.root_path, "uploads")
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
@@ -46,6 +46,15 @@ class Lesson(db.Model):
     document_original = db.Column(db.String(255))  # name shown to the user
     topic = db.relationship("Topic")
 
+class TopicProgress(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    topic_id = db.Column(db.Integer, db.ForeignKey("topic.id"), nullable=False)
+    best_score = db.Column(db.Integer, nullable=False, default=0)
+    attempts = db.Column(db.Integer, nullable=False, default=0)
+    topic = db.relationship("Topic")
+    __table_args__ = (db.UniqueConstraint("user_id", "topic_id"),)    
+
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -75,6 +84,33 @@ def admin_required(f):
             return redirect(url_for("admin_login"))
         return f(*args, **kwargs)
     return wrapper
+
+def points_for_result(previous_best, new_score):
+    """Points are only earned for improving on the best score so far."""
+    return max(0, new_score - previous_best)
+
+
+def record_quiz_result(user_id, topic_id, score):
+    """Called after every quiz attempt. Returns the points earned."""
+    if score < 0 or score > 100:
+        raise ValueError("Score must be between 0 and 100.")
+    progress = TopicProgress.query.filter_by(user_id=user_id, topic_id=topic_id).first()
+    if progress is None:
+        progress = TopicProgress(user_id=user_id, topic_id=topic_id,
+                                 best_score=0, attempts=0)
+        db.session.add(progress)
+    earned = points_for_result(progress.best_score, score)
+    progress.attempts += 1
+    if score > progress.best_score:
+        progress.best_score = score
+    db.session.commit()
+    return earned
+
+
+def total_points(user_id):
+    """Each improvement adds points, so the total equals the sum of the best scores."""
+    rows = TopicProgress.query.filter_by(user_id=user_id).all()
+    return sum(row.best_score for row in rows)
 
 
 @app.route("/")
@@ -223,6 +259,34 @@ def lesson_document(lesson_id):
                                as_attachment=True,
                                download_name=lesson.document_original)
 
+@app.route("/admin/test-result", methods=["GET", "POST"])
+@admin_required
+def test_result():
+    students = User.query.filter_by(role="student").all()
+    topics = Topic.query.all()
+    selected = None
+    if request.method == "POST":
+        user_id = request.form.get("user_id", type=int)
+        topic_id = request.form.get("topic_id", type=int)
+        score = request.form.get("score", type=int)
+        student = db.session.get(User, user_id) if user_id else None
+        if not student or student.role != "student":
+            flash("Please choose a student.", "error")
+        elif not topic_id or not db.session.get(Topic, topic_id):
+            flash("Please choose a topic.", "error")
+        elif score is None or score < 0 or score > 100 or score % 10 != 0:
+            flash("Score must be 0 to 100 in steps of 10.", "error")
+        else:
+            earned = record_quiz_result(student.id, topic_id, score)
+            selected = student
+            flash(f"Earned {earned} points. Total points: {total_points(student.id)}.")
+    rows = []
+    total = 0
+    if selected:
+        rows = TopicProgress.query.filter_by(user_id=selected.id).all()
+        total = total_points(selected.id)
+    return render_template("test_result.html", students=students, topics=topics,
+                           selected=selected, rows=rows, total=total)
 
 if __name__ == "__main__":
     app.run(debug=True, port=5001)
