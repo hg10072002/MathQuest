@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Test a quiz result</h1>
+<p>Developer tool: simulates a quiz result for a test student, so points can be checked before the quiz module is ready.</p>
+<form method="post">
+  <select name="user_id">
+    <option value="">Choose student</option>
+    {% for s in students %}
+      <option value="{{ s.id }}" {% if selected and selected.id == s.id %}selected{% endif %}>{{ s.username }}</option>
+    {% endfor %}
+  </select>
+  <select name="topic_id">
+    <option value="">Choose topic</option>
+    {% for t in topics %}
+      <option value="{{ t.id }}">{{ t.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="score">
+    {% for n in range(0, 101, 10) %}
+      <option value="{{ n }}">{{ n }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Submit result</button>
+</form>
+
+{% if selected %}
+<h2>{{ selected.username }}: total points {{ total }}</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Topic</th><th>Best score</th><th>Attempts</th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.topic.name }}</td><td>{{ r.best_score }}</td><td>{{ r.attempts }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endif %}
+{% endblock %}

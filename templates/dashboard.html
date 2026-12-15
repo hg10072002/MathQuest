@@ -3,4 +3,5 @@
 <h1>Admin Dashboard</h1>
 <p>Welcome, <ul><li><a href="{{ url_for('lessons') }}">Manage lessons</a></li></ul>
     {{ current_user.username }}.</p>
+    <ul><li><a href="{{ url_for('test_result') }}">Test a quiz result (dev tool)</a></li></ul>
 {% endblock %}
