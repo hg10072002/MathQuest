@@ -52,4 +52,11 @@ input:focus{outline:3px solid var(--sun);outline-offset:0}
 .bar i{display:block;height:100%;background:var(--mint)}
 .badge{align-self:flex-start;padding:.1rem .7rem;border-radius:99px;background:var(--sun);border:2px solid var(--ink);font-weight:800;font-size:.85rem}
 .demo{font-size:.85rem;color:var(--muted)}
+input[type=checkbox]{width:auto;accent-color:var(--brand)}
+.check{display:flex;align-items:center;gap:.5rem;margin:.7rem 0 0;font-weight:400;font-size:.95rem}
+.hint{margin:.3rem 0 0;font-size:.9rem;font-weight:700;color:var(--muted)}
+.hint[data-level="1"]{color:var(--coral)}
+.hint[data-level="2"]{color:#b07d00}
+.hint[data-level="3"]{color:var(--mint)}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
