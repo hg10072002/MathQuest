@@ -1,7 +1,34 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Admin Dashboard</h1>
-<p>Welcome, <ul><li><a href="{{ url_for('lessons') }}">Manage lessons</a></li></ul>
-    {{ current_user.username }}.</p>
-    <ul><li><a href="{{ url_for('test_result') }}">Test a quiz result (dev tool)</a></li></ul>
+<h1>Hi, {{ current_user.username }}!</h1>
+<p class="sub">What would you like to do today?</p>
+
+<section class="stats">
+  <div class="stat"><strong>{{ stats.lessons }}</strong><span>Lessons</span></div>
+  <div class="stat"><strong>{{ stats.students }}</strong><span>Students</span></div>
+  <div class="stat"><strong>{{ stats.attempts }}</strong><span>Quiz tries</span></div>
+</section>
+
+<section class="action-grid">
+  <a class="topic" href="{{ url_for('lessons') }}">
+    <span class="topic-icon" aria-hidden="true">📚</span>
+    <span class="topic-title">Lessons</span>
+    <span class="topic-meta">Add, edit and delete lessons and documents</span>
+  </a>
+  <a class="topic" href="{{ url_for('results') }}">
+    <span class="topic-icon" aria-hidden="true">📊</span>
+    <span class="topic-title">Quiz results</span>
+    <span class="topic-meta">Top scores, scores to improve and averages</span>
+  </a>
+  <a class="topic" href="{{ url_for('activity_log') }}">
+    <span class="topic-icon" aria-hidden="true">🕒</span>
+    <span class="topic-title">Activity log</span>
+    <span class="topic-meta">See when lessons were added or changed</span>
+  </a>
+  <a class="topic" href="{{ url_for('test_result') }}">
+    <span class="topic-icon" aria-hidden="true">🧪</span>
+    <span class="topic-title">Test quiz results</span>
+    <span class="topic-meta">Developer tool for making sample results</span>
+  </a>
+</section>
 {% endblock %}

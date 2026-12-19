@@ -1,36 +1,56 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Test a quiz result</h1>
-<p>Developer tool: simulates a quiz result for a test student, so points can be checked before the quiz module is ready.</p>
+<h1>Test quiz results</h1>
+<p class="sub">Developer tool: pretend a student finished a quiz, so points and results can be checked before the quiz module is ready.</p>
+
+<section class="auth-card flat">
 <form method="post">
-  <select name="user_id">
-    <option value="">Choose student</option>
-    {% for s in students %}
-      <option value="{{ s.id }}" {% if selected and selected.id == s.id %}selected{% endif %}>{{ s.username }}</option>
-    {% endfor %}
-  </select>
-  <select name="topic_id">
-    <option value="">Choose topic</option>
-    {% for t in topics %}
-      <option value="{{ t.id }}">{{ t.name }}</option>
-    {% endfor %}
-  </select>
-  <select name="score">
-    {% for n in range(0, 101, 10) %}
-      <option value="{{ n }}">{{ n }}</option>
-    {% endfor %}
-  </select>
-  <button type="submit">Submit result</button>
+  <div class="filters">
+    <div>
+      <label for="user_id">Student</label>
+      <select id="user_id" name="user_id">
+        <option value="">Choose student</option>
+        {% for s in students %}
+          <option value="{{ s.id }}" {% if selected and selected.id == s.id %}selected{% endif %}>{{ s.username }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="topic_id">Topic</label>
+      <select id="topic_id" name="topic_id">
+        <option value="">Choose topic</option>
+        {% for t in topics %}
+          <option value="{{ t.id }}">{{ t.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="score">Score</label>
+      <select id="score" name="score">
+        {% for n in range(0, 101, 10) %}
+          <option value="{{ n }}">{{ n }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-auto" type="submit" name="action" value="submit">Submit result</button>
+    <button class="btn btn-auto btn-ghost" type="submit" name="action" value="sample">Add 12 sample results</button>
+    <a class="btn btn-auto btn-ghost" href="{{ url_for('results') }}">See results page</a>
+  </div>
 </form>
+</section>
 
 {% if selected %}
 <h2>{{ selected.username }}: total points {{ total }}</h2>
 <div class="table-wrap">
 <table>
-  <tr><th>Topic</th><th>Best score</th><th>Attempts</th></tr>
+  <thead><tr><th>Topic</th><th>Best score</th><th>Tries</th></tr></thead>
+  <tbody>
   {% for r in rows %}
   <tr><td>{{ r.topic.name }}</td><td>{{ r.best_score }}</td><td>{{ r.attempts }}</td></tr>
   {% endfor %}
+  </tbody>
 </table>
 </div>
 {% endif %}

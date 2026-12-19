@@ -1,32 +1,65 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MathQuest Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 {% if current_user.is_authenticated %}
-<nav class="tabs">
-  <a class="{% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">Dashboard</a>
-  <a class="{% if request.endpoint in ['lessons', 'add_lesson', 'edit_lesson'] %}active{% endif %}" href="{{ url_for('lessons') }}">Lessons</a>
-  <a href="{{ url_for('admin_logout') }}">Logout</a>
-</nav>
+<header class="topbar">
+  <div class="logo">Math<span>Quest</span><small>Admin</small></div>
+  <nav>
+    <a class="tab {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a class="tab {% if request.endpoint in ['lessons', 'add_lesson', 'edit_lesson'] %}active{% endif %}" href="{{ url_for('lessons') }}">Lessons</a>
+    <a class="tab {% if request.endpoint == 'results' %}active{% endif %}" href="{{ url_for('results') }}">Results</a>
+    <a class="tab {% if request.endpoint == 'activity_log' %}active{% endif %}" href="{{ url_for('activity_log') }}">Activity log</a>
+    <a class="btn btn-small" href="{{ url_for('admin_logout') }}">Log out</a>
+  </nav>
+</header>
 {% endif %}
-<div class="container">
+
+{% block page %}
+<main class="page">
 {% block content %}{% endblock %}
-</div>
+</main>
+{% endblock %}
 
 {% with messages = get_flashed_messages(with_categories=true) %}
   {% if messages %}
   <div class="popup-overlay" id="popup">
-    <div class="popup">
-      {% for category, message in messages %}<p class="{{ category }}">{{ message }}</p>{% endfor %}
-      <button onclick="document.getElementById('popup').remove()">OK</button>
+    <div class="popup" role="alertdialog" aria-modal="true" aria-label="Message">
+      {% for category, message in messages %}
+        <div class="alert {{ 'alert-error' if category == 'error' else 'alert-ok' }}">{{ message }}</div>
+      {% endfor %}
+      <button class="btn btn-auto" type="button" autofocus
+              onclick="document.getElementById('popup').remove()">OK</button>
     </div>
   </div>
   {% endif %}
 {% endwith %}
+
+<script>
+// Small cosmetic scripts only. All the real work happens on the server.
+
+// 1. The eye button shows or hides the password being typed.
+document.addEventListener("click", function (e) {
+  var btn = e.target.closest("[data-toggle-password]");
+  if (!btn) return;
+  var input = document.getElementById(btn.getAttribute("data-toggle-password"));
+  var show = input.type === "password";
+  input.type = show ? "text" : "password";
+  btn.setAttribute("aria-pressed", show ? "true" : "false");
+  btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+});
+
+// 2. If the browser brings this page back from its Back/Forward memory,
+//    load it fresh from the server instead of showing the old copy.
+window.addEventListener("pageshow", function (e) {
+  if (e.persisted) window.location.reload();
+});
+</script>
 </body>
 </html>

@@ -1,38 +1,63 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Lessons</h1>
-<form method="get">
-  <select name="topic_id" onchange="this.form.submit()">
-    <option value="">All topics</option>
-    {% for t in topics %}
-      <option value="{{ t.id }}" {% if t.id == selected %}selected{% endif %}>{{ t.name }}</option>
-    {% endfor %}
-  </select>
+<p class="sub">Each lesson has a short summary so students know what it is about before they open the document.</p>
+
+<form method="get" class="filters">
+  <div>
+    <label for="topic_id">Show topic</label>
+    <select id="topic_id" name="topic_id" onchange="this.form.submit()">
+      <option value="">All topics</option>
+      {% for t in topics %}
+        <option value="{{ t.id }}" {% if t.id == selected %}selected{% endif %}>{{ t.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <a class="btn btn-auto" href="{{ url_for('add_lesson') }}">+ Add lesson</a>
+  </div>
 </form>
-<p><a href="{{ url_for('add_lesson') }}">Add lesson</a></p>
+
 <div class="table-wrap">
 <table>
-  <tr><th>Topic</th><th>Title</th><th>Document</th><th>Actions</th></tr>
+  <thead>
+    <tr><th>Topic</th><th>Lesson</th><th>Document</th><th>Uploaded</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
   {% for l in lessons %}
   <tr>
     <td>{{ l.topic.name }}</td>
-    <td>{{ l.title }}</td>
     <td>
-      {% if l.document_filename %}
-        <a href="{{ url_for('lesson_document', lesson_id=l.id) }}">{{ l.document_original }}</a>
-      {% else %}-{% endif %}
+      <strong>{{ l.title }}</strong>
+      <p class="lesson-summary">{{ l.summary or "No summary yet" }}</p>
     </td>
     <td>
-      <a href="{{ url_for('edit_lesson', lesson_id=l.id) }}">Edit</a>
-      <form method="post" action="{{ url_for('delete_lesson', lesson_id=l.id) }}"
-            style="display:inline" onsubmit="return confirm('Delete this lesson?')">
-        <button type="submit">Delete</button>
-      </form>
+      {% if l.document_filename %}
+        <span class="file-name">{{ l.document_original }}</span>
+        <div class="btn-row">
+          {% if l.can_preview %}
+            <a class="btn btn-small" href="{{ url_for('lesson_document', lesson_id=l.id) }}" target="_blank" rel="noopener">Open</a>
+          {% endif %}
+          <a class="btn btn-small btn-ghost" href="{{ url_for('lesson_document', lesson_id=l.id, download=1) }}">Download</a>
+        </div>
+        {% if not l.can_preview %}<p class="hint">This file type cannot open in the browser. Use PDF if you want students to read it online.</p>{% endif %}
+      {% else %}-{% endif %}
+    </td>
+    <td class="when">{{ l.created_at|local_time }}</td>
+    <td>
+      <div class="btn-row">
+        <a class="btn btn-small btn-good" href="{{ url_for('edit_lesson', lesson_id=l.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('delete_lesson', lesson_id=l.id) }}"
+              onsubmit="return confirm('Delete this lesson?')">
+          <button class="btn btn-small btn-danger" type="submit">Delete</button>
+        </form>
+      </div>
     </td>
   </tr>
   {% else %}
-  <tr><td colspan="4">No lessons yet.</td></tr>
+  <tr><td colspan="5" class="empty">No lessons yet. Press "+ Add lesson" to make the first one.</td></tr>
   {% endfor %}
+  </tbody>
 </table>
 </div>
 {% endblock %}

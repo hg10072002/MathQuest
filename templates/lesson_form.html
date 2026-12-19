@@ -1,23 +1,44 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>{{ "Edit" if lesson else "Add" }} Lesson</h1>
+<div class="narrow-wrap">
+<h1>{{ "Edit" if lesson else "Add" }} lesson</h1>
+<p class="sub">Fill in the details below. Every lesson needs a topic, a title, a short summary and some content.</p>
+
+<section class="auth-card flat">
 <form method="post" enctype="multipart/form-data">
-  <select name="topic_id">
+  <label for="topic_id">Topic</label>
+  <select id="topic_id" name="topic_id">
     <option value="">Choose topic</option>
     {% for t in topics %}
       <option value="{{ t.id }}" {% if lesson and lesson.topic_id == t.id %}selected{% endif %}>{{ t.name }}</option>
     {% endfor %}
-  </select><br>
-  <input name="title" placeholder="Title" value="{{ lesson.title if lesson else '' }}"><br>
-  <textarea name="content" rows="8" placeholder="Lesson content">{{ lesson.content if lesson else '' }}</textarea><br>
-  <input name="video_url" placeholder="Video URL (optional)" value="{{ lesson.video_url if lesson and lesson.video_url else '' }}"><br>
+  </select>
 
-  <label>Upload document (optional: PDF, Word, PowerPoint or text, max 5 MB)</label><br>
-  <input type="file" name="document" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt"><br>
+  <label for="title">Title</label>
+  <input id="title" name="title" type="text" value="{{ lesson.title if lesson else '' }}">
+
+  <label for="summary">Short summary (what is this lesson about?)</label>
+  <textarea id="summary" name="summary" rows="3" maxlength="200">{{ lesson.summary if lesson and lesson.summary else '' }}</textarea>
+  <p class="hint">Students read this before they open the document. Maximum 200 characters.</p>
+
+  <label for="content">Lesson content</label>
+  <textarea id="content" name="content" rows="8">{{ lesson.content if lesson else '' }}</textarea>
+
+  <label for="video_url">Video link (optional)</label>
+  <input id="video_url" name="video_url" type="text" value="{{ lesson.video_url if lesson and lesson.video_url else '' }}">
+
+  <label for="document">Upload document (optional)</label>
+  <input id="document" name="document" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt">
+  <p class="hint">PDF is best: it opens in a new browser tab. Word and PowerPoint files can only be downloaded. Maximum 5 MB.</p>
   {% if lesson and lesson.document_filename %}
-    <p>Current file: {{ lesson.document_original }}. Uploading a new file replaces it.</p>
+    <p class="hint">Current file: <strong>{{ lesson.document_original }}</strong>. Choosing a new file replaces it.</p>
   {% endif %}
 
-  <button type="submit">Save</button>
+  <div class="form-actions">
+    <button class="btn btn-auto" type="submit">Save lesson</button>
+    <a class="btn btn-auto btn-ghost" href="{{ url_for('lessons') }}">Cancel</a>
+  </div>
 </form>
+</section>
+</div>
 {% endblock %}

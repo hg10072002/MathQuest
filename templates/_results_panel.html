@@ -1,0 +1,55 @@
+{# Shows quiz results for one student. Needs: data (from build_results), topic (or None).
+   The student dashboard can reuse this with {% include "_results_panel.html" %}. #}
+
+{% macro score_list(items, show_topic, medals) %}
+<ol class="score-list">
+  {% for a in items %}
+  <li class="score-row">
+    <span class="score-rank" aria-label="Number {{ loop.index }}">
+      {% if medals and loop.index == 1 %}🥇{% elif medals and loop.index == 2 %}🥈{% elif medals and loop.index == 3 %}🥉{% else %}{{ loop.index }}{% endif %}
+    </span>
+    <span class="score-info">
+      <strong>{% if show_topic %}{{ a.topic.name }}{% else %}Try on {{ a.attempted_at|local_time }}{% endif %}</strong>
+      <span>{% if show_topic %}{{ a.attempted_at|local_time }}{% else %}&nbsp;{% endif %}</span>
+    </span>
+    <span class="score-num">{{ a.score }}<small>/100</small>
+      <br>{% if a.score >= PASS_MARK %}<span class="pill pass">Passed ✓</span>{% else %}<span class="pill keep">Keep going</span>{% endif %}
+    </span>
+    <span class="bar" aria-hidden="true"><i class="{{ '' if a.score >= PASS_MARK else 'low' }}" style="width: {{ a.score }}%"></i></span>
+  </li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+
+{% if data.total == 0 %}
+  <div class="alert alert-ok">No quiz tries yet{% if topic %} for {{ topic.name }}{% endif %}. Results will show up here after the first quiz.</div>
+{% else %}
+  <section class="stats">
+    <div class="stat">
+      <strong>{{ data.average }}</strong>
+      <span>Average of the last {{ data.average_count }} {{ "try" if data.average_count == 1 else "tries" }}</span>
+    </div>
+    <div class="stat"><strong>{{ data.best }}</strong><span>Best score</span></div>
+    <div class="stat"><strong>{{ data.total }}</strong><span>Tries so far</span></div>
+  </section>
+  {% if data.average_count < data.window %}
+    <p class="note">Only {{ data.average_count }} {{ "try" if data.average_count == 1 else "tries" }} so far, so the average uses {{ "that one" if data.average_count == 1 else "all of them" }}.</p>
+  {% endif %}
+
+  <div class="columns">
+    <section>
+      <h2>⭐ Top {{ data.top|length }} scores</h2>
+      <p class="note">The best tries, highest first.</p>
+      {{ score_list(data.top, not topic, true) }}
+    </section>
+    <section>
+      <h2>💪 Scores to beat</h2>
+      {% if data.lowest %}
+        <p class="note">The {{ data.lowest|length }} lowest {{ "try" if data.lowest|length == 1 else "tries" }}, lowest first. A great place to improve!</p>
+        {{ score_list(data.lowest, not topic, false) }}
+      {% else %}
+        <p class="note">Not enough tries yet. After 2 tries, the lower scores will show here.</p>
+      {% endif %}
+    </section>
+  </div>
+{% endif %}

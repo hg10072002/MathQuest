@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Quiz results</h1>
+<p class="sub">Choose a student and a topic to see how they are doing.</p>
+
+{% if not students %}
+  <div class="alert alert-ok">There are no students yet.</div>
+{% else %}
+<form method="get" class="filters">
+  <div>
+    <label for="student_id">Student</label>
+    <select id="student_id" name="student_id" onchange="this.form.submit()">
+      {% for s in students %}
+        <option value="{{ s.id }}" {% if student and s.id == student.id %}selected{% endif %}>{{ s.username }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="topic_id">Topic</label>
+    <select id="topic_id" name="topic_id" onchange="this.form.submit()">
+      <option value="">All topics</option>
+      {% for t in topics %}
+        <option value="{{ t.id }}" {% if topic and t.id == topic.id %}selected{% endif %}>{{ t.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="window">Average of the last</label>
+    <select id="window" name="window" onchange="this.form.submit()">
+      <option value="5" {% if window == 5 %}selected{% endif %}>5 tries</option>
+      <option value="10" {% if window == 10 %}selected{% endif %}>10 tries</option>
+    </select>
+  </div>
+</form>
+
+{% include "_results_panel.html" %}
+{% endif %}
+{% endblock %}
